@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>ReLife - ระบบAI-ประเมินอายุขัยของสินค้า</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css"/>
+<style>
+  .circle-spin {
+    border: 6px solid #eee;
+    border-top: 6px solid #4caf50;
+    border-radius: 50%;
+    width: 60px;
+    height: 60px;
+    animation: spin 1s linear infinite;
+    margin: 15px auto;
+    display: none;
+  }
+  @keyframes spin {
+    0% { transform: rotate(0deg);}
+    100% { transform: rotate(360deg);}
+  }
+  .upload-card {
+    position: relative;
+    display: inline-block;
+    padding: 30px;
+    border-radius: 25px;
+    box-shadow: 0 15px 50px rgba(0,0,0,0.1);
+    background: linear-gradient(135deg,#f0f9ff,#e0f7fa);
+    transition: transform .3s;
+  }
+  .upload-card:hover { transform: translateY(-5px); }
+  .upload-btn {
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 25px;
+    border-radius: 50%;
+    border: 3px dashed #4caf50;
+    transition: all .3s;
+  }
+  .upload-btn:hover { background: rgba(76,175,80,0.05); }
+  #preview {
+    width: 400px; 
+    max-width: 90%; 
+    border-radius: 20px; 
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    transition: transform .5s;
+    margin-top: 20px;
+  }
+  #preview:hover { transform: rotateY(360deg); }
+  .btn {
+    padding: 12px 25px;
+    border-radius: 12px;
+    font-weight: 600;
+    transition: all .3s;
+    cursor: pointer;
+    border: none;
+  }
+  .btn:hover { opacity: 0.9; }
+  .yellow { background: #fdd835; color: #333; }
+  .blue { background: #2196f3; color: white; }
+  .green { background: #4caf50; color: white; }
+  .red { background: #f44336; color: white; }
+  .hidden { display: none; }
+  .disabled { opacity: 0.5; pointer-events: none; }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@latest/dist/teachablemachine-image.min.js"></script>
+</head>
+<body>
+
+<header class="header">
+  <div class="container nav">
+    <div class="brand">
+      <span class="logo">AI</span> ReLife - ระบบAI-ประเมินอายุขัยของสินค้า
+    </div>
+    <nav class="menu">
+      <a href="index.html">หน้าหลัก</a>
+      <a href="recycle.html">รีไซเคิล</a>
+      <a href="bins.html">ข้อมูลถังขยะ</a>
+      <a href="map.html">แมพ</a>
+      <a href="howto.html">วิธีใช้</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="container" style="text-align:center;">
+    <h2 style="margin-bottom:20px; font-size:28px; font-weight:600;">อัปโหลดรูปเพื่อให้ AI ประเมิน</h2>
+    
+    <div class="upload-card">
+      <div class="circle">
+        <label class="upload-btn" for="fileInput">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#4caf50" width="60" height="60">
+            <path d="M12 5v14M5 12h14" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+          <div style="font-weight:500; font-size:18px;">Upload Photo</div>
+          <small style="opacity:.7">กรุณาใส่ไฟล์รูปเป็น JPG, PNG</small>
+        </label>
+        <input id="fileInput" type="file" accept="image/*" class="hidden"/>
+      </div>
+
+      <div id="loading" class="circle-spin"></div>
+      <img id="preview" class="preview hidden" alt="preview"/>
+      <div id="result" class="result" style="margin-top:20px; font-size:18px; font-weight:500; color:#333;"></div>
+
+      <div style="display:flex; gap:20px; justify-content:center; margin-top:25px; flex-wrap:wrap;">
+        <button id="btnRecycle" class="btn green disabled">ประดิษฐ์สิ่งของ</button>
+        <button id="btnBin" class="btn yellow disabled">ทิ้งถังขยะ</button>
+        <button id="btnSell" class="btn blue disabled">ขาย</button>
+        <button id="btnClear" class="btn red hidden">ลบรูป</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container" style="display:flex;align-items:center;justify-content:space-between;gap:14px;">
+    <small>Copyright © ReLife — AI Recycling Platform</small>
+    <div style="display:flex;gap:10px;opacity:.9">
+      <span class="badge">By ทีมกุ้งทอดมะม่วงเปรี้ยวGen2</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+let model, maxPredictions;
+let currentLabel = "";
+const URL = "./my_model/";
+
+async function loadModel() {
+  try {
+    const modelURL = URL + "model.json";
+    const metadataURL = URL + "metadata.json";
+    model = await tmImage.load(modelURL, metadataURL);
+    maxPredictions = model.getTotalClasses();
+    console.log("✅ Model loaded:", maxPredictions, "classes");
+  } catch (err) {
+    console.error("❌ โหลดโมเดลไม่สำเร็จ:", err);
+    alert("โหลดโมเดลไม่สำเร็จ! ตรวจสอบไฟล์ model.json และ metadata.json ในโฟลเดอร์ my_model");
+  }
+}
+loadModel();
+
+const fileInput = document.getElementById("fileInput");
+const preview   = document.getElementById("preview");
+const resultEl  = document.getElementById("result");
+const loader    = document.getElementById("loading");
+const btnClear  = document.getElementById("btnClear");
+const btnRecycle = document.getElementById('btnRecycle');
+const btnBin = document.getElementById('btnBin');
+const btnSell = document.getElementById('btnSell');
+
+function disableButtons(state){
+  if(state){
+    btnRecycle.classList.add("disabled");
+    btnBin.classList.add("disabled");
+    btnSell.classList.add("disabled");
+  } else {
+    btnRecycle.classList.remove("disabled");
+    btnBin.classList.remove("disabled");
+    btnSell.classList.remove("disabled");
+  }
+}
+
+fileInput.addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  if(!file) return;
+
+  preview.src = "";
+  preview.classList.add("hidden");
+  resultEl.textContent = "";
+  currentLabel = "";
+  loader.style.display = "block";
+  btnClear.classList.remove("hidden");
+  disableButtons(true);
+
+  const reader = new FileReader();
+  reader.onload = async ev => {
+    preview.src = ev.target.result;
+    preview.classList.remove("hidden");
+
+    preview.onload = async () => {
+      try {
+        if(!model){
+          alert("โมเดลยังโหลดไม่เสร็จ กรุณารอสักครู่");
+          loader.style.display = "none";
+          return;
+        }
+
+        const prediction = await model.predict(preview);
+        loader.style.display = "none";
+
+        let top = prediction[0];
+        for(let i=0;i<maxPredictions;i++){
+          const p = prediction[i];
+          if(p.probability > top.probability) top = p;
+        }
+
+        // ✅ ใช้ threshold
+        const threshold = 0.7;
+        if(top.probability < threshold){
+          currentLabel = "";
+          resultEl.textContent = "❌ ไม่พบวัตถุที่รู้จัก";
+          disableButtons(true);
+        } else {
+          currentLabel = top.className;
+          resultEl.textContent = `ผลการประเมิน: ${top.className}`;
+          disableButtons(false);
+        }
+
+      } catch(err){
+        console.error("❌ Error ประมวลผล:", err);
+        loader.style.display = "none";
+        alert("เกิดข้อผิดพลาดในการประมวลผลรูปภาพ");
+        disableButtons(true);
+      }
+    };
+  };
+  reader.readAsDataURL(file);
+});
+
+// ปุ่มลบรูป
+btnClear.onclick = () => {
+  preview.src = "";
+  preview.classList.add("hidden");
+  resultEl.textContent = "";
+  fileInput.value = "";
+  currentLabel = "";
+  btnClear.classList.add("hidden");
+  loader.style.display = "none";
+  disableButtons(true);
+};
+
+// ปุ่มเลือกเส้นทาง
+btnRecycle.onclick = () => { if(currentLabel) window.location.href = "recycle.html?item=" + encodeURIComponent(currentLabel); };
+btnBin.onclick = () => { if(currentLabel) window.location.href = "bins.html?item=" + encodeURIComponent(currentLabel); };
+btnSell.onclick = () => { if(currentLabel) window.location.href = "map.html?item=" + encodeURIComponent(currentLabel); };
+</script>
+</body>
+</html>

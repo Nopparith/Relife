@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>วิธีใช้งาน - ReLife</title>
+  <link rel="stylesheet" href="style.css"/>
+  <style>
+    body {
+      background: #f6fff7;
+      color: #063d22;
+      font-family: "Prompt", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.6;
+      margin:0;
+    }
+
+    /* Header */
+    .header{
+      position:sticky;
+      top:0;
+      z-index:50;
+      background:linear-gradient(90deg,#10b981,#22c55e);
+      color:#fff;
+      box-shadow:0 6px 20px rgba(0,0,0,.15);
+      padding:12px 0;
+    }
+    .nav{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      flex-wrap:wrap;
+      max-width:1200px;
+      margin:0 auto;
+      padding:0 20px;
+      gap:10px;
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+      font-weight:700;
+      font-size:20px;
+    }
+    .brand .logo{
+      display:inline-grid;
+      place-items:center;
+      width:36px;height:36px;
+      border-radius:12px;
+      background:#fff;
+      color:#10b981;
+      font-weight:900;
+      flex-shrink:0;
+    }
+    .brand-text{
+      font-size:18px;
+      color:#fff;
+      white-space: nowrap;
+    }
+    .menu{
+      display:flex;
+      flex-wrap:wrap;
+      gap:12px;
+      align-items:center;
+    }
+    .menu a{
+      color:#eaffea;
+      font-weight:500;
+      font-size:15px;
+      padding:6px 10px;
+      border-radius:8px;
+      transition:.2s;
+    }
+    .menu a:hover{
+      color:#fff;
+      background:rgba(255,255,255,0.15);
+      text-shadow:0 0 6px rgba(255,255,255,.5);
+    }
+
+    /* Responsive สำหรับมือถือ */
+    @media(max-width:768px){
+      .nav{
+        flex-direction:column;
+        align-items:flex-start;
+      }
+      .menu{
+        justify-content:flex-start;
+        width:100%;
+      }
+    }
+
+    /* Section */
+    h2 {
+      text-align: center;
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 24px;
+      color: #16a34a;
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    ol {
+      background: #e0f7ea;
+      padding: 24px 32px;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+      counter-reset: step-counter;
+    }
+
+    ol li {
+      margin-bottom: 18px;
+      padding-left: 50px; /* ปรับให้เลขไม่ซ้อน */
+      position: relative;
+      font-size: 16px;
+    }
+
+    ol li::before {
+      counter-increment: step-counter;
+      content: counter(step-counter);
+      position: absolute;
+      left: 10px; /* ปรับให้ห่างจากข้อความ */
+      top: 50%;
+      transform: translateY(-50%);
+      font-weight: 700;
+      color: #16a34a;
+      font-size: 20px;
+      width: 28px;
+      height: 28px;
+      text-align: center;
+      border-radius: 50%;
+      background: #d1f5d3;
+      line-height: 28px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+
+    b {
+      color: #0f5132;
+    }
+
+    .kbd {
+      background: #d1f5d3;
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 12px;
+      color: #065f2c;
+    }
+
+    .section {
+      padding: 40px 0;
+    }
+
+    footer {
+      padding: 24px 0;
+      background: #e0f7ea;
+      color: #065f2c;
+      text-align: center;
+    }
+
+    footer small {
+      display:block;
+      margin-bottom: 8px;
+      opacity: 0.8;
+    }
+
+    .footer .badge {
+      display:inline-block;
+      margin: 0 4px;
+      padding:6px 12px;
+      border-radius:999px;
+      background:#16a34a;
+      color:#fff;
+      font-weight:600;
+      font-size:12px;
+    }
+  </style>
+</head>
+<body>
+
+<header class="header">
+  <div class="container nav">
+    <div class="brand">
+      <span class="logo">AI</span>
+      <span class="brand-text">ReLife - ระบบ AI ประเมินอายุขัยของสินค้า</span>
+    </div>
+    <nav class="menu">
+      <a href="index.html">หน้าหลัก</a>
+      <a href="recycle.html">รีไซเคิล</a>
+      <a href="bins.html">ข้อมูลถังขยะ</a>
+      <a href="map.html">แมพ</a>
+      <a href="howto.html">วิธีใช้</a>
+    </nav>
+  </div>
+</header>
+
+<section class="section">
+  <div class="container">
+    <h2>วิธีใช้งานเว็บไซต์ ReLife</h2>
+    <ol>
+      <li>ไปที่หน้าหลัก แล้วกด <b>Upload Photo</b> เพื่อเลือกรูปวัสดุ เช่น ขวดพลาสติก</li>
+      <li>รอให้ AI ประเมินประเภทวัสดุที่อัปโหลด</li>
+      <li>เลือกว่าจะ <b>ประดิษฐ์</b>, <b>ทิ้งถังขยะ</b> หรือ <b>ขาย</b> ตามความเหมาะสม</li>
+      <li>หน้า <b>รีไซเคิล</b> แสดงไอเดีย DIY พร้อมลิงก์ไปยังหน้ารายละเอียดวัสดุ</li>
+      <li>หน้า <b>ข้อมูลถังขยะ</b> แนะนำสีถังที่เหมาะสมสำหรับวัสดุนั้น ๆ</li>
+      <li>หน้า <b>แมพ</b> เลือก <span class="kbd">ใช้ตำแหน่งฉัน</span> เพื่อดูร้านใกล้คุณ</li>
+    </ol>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container">
+    <small>Copyright © ReLife — AI Recycling Platform</small>
+    <div>
+      <span class="badge">By ทีมกุ้งทอดมะม่วงเปรี้ยวGen2</span>
+      
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

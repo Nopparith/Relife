@@ -1,0 +1,123 @@
+:root{
+  --g:#10b981;      /* เขียวหลักสบายตา */
+  --g2:#22c55e;     /* เขียวไล่เฉด */
+  --bg:#f0fdf4;     /* พื้นหลังสีเขียวอ่อน */
+  --tx:#1f2937;     /* สีข้อความเข้ม */
+  --accent:#3b82f6; /* ฟ้า */
+  --warn:#fbbf24;   /* ส้มเหลือง */
+  --card:#ffffff;    /* สีการ์ด */
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{
+  background:var(--bg);
+  color:var(--tx);
+  font-family:"Prompt",system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+  line-height:1.6;
+}
+a{color:var(--g);text-decoration:none;transition:.2s}
+a:hover{color:var(--accent)}
+
+.header{
+  position:sticky;top:0;z-index:40;
+  background:linear-gradient(90deg,var(--g),var(--g2));
+  color:#fff;
+  box-shadow:0 6px 20px rgba(0,0,0,.15);
+}
+.container{max-width:1200px;margin:0 auto;padding:0 20px}
+.nav{display:flex;align-items:center;justify-content:space-between;padding:16px 0}
+.brand{display:flex;align-items:center;font-weight:800;font-size:22px;letter-spacing:.5px}
+.brand .logo{
+  display:inline-grid;place-items:center;
+  width:40px;height:40px;
+  border-radius:14px;background:#fff;
+  color:var(--g);margin-right:12px;font-weight:900
+}
+.menu a{margin:0 12px;color:#eaffea;font-weight:500;font-size:15px}
+.menu a:hover{color:#fff;text-shadow:0 0 6px rgba(255,255,255,.7)}
+
+.hero{
+  background:radial-gradient(1400px 600px at 50% -150px, #dcfce7, transparent), linear-gradient(180deg,#ffffff 0%,#f0fdf4 80%);
+  padding:70px 0;text-align:center;
+}
+.hero h1{
+  font-size:38px;font-weight:800;color:var(--tx);
+  margin-bottom:16px;
+}
+.hero p{font-size:18px;color:#4b5563;max-width:600px;margin:0 auto 26px}
+.hero .btn{font-size:18px;padding:14px 24px;border-radius:16px;transition:.25s}
+.hero .btn:hover{transform:translateY(-2px) scale(1.05)}
+
+.upload-card{
+  position:relative;margin:32px auto;background:var(--card);
+  border-radius:30px;
+  box-shadow:0 20px 50px rgba(0,0,0,.08);
+  padding:36px;display:grid;place-items:center;
+  max-width:640px;transition:.3s;
+}
+.upload-card:hover{transform:translateY(-4px)}
+
+.circle{
+  position:relative;width:240px;height:240px;border-radius:999px;
+  background:conic-gradient(from 0deg,var(--g2) 0 60%, #f0fdf4 60% 100%);
+  display:grid;place-items:center;
+  animation:spin 10s linear infinite; /* หมุนรอบๆ */
+}
+.circle::before{
+  content:"";position:absolute;inset:12px;background:#fff;border-radius:inherit;
+  box-shadow:inset 0 0 0 1px #e5e7eb
+}
+
+@keyframes spin{
+  to{transform:rotate(360deg)}
+}
+
+.upload-btn{
+  position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  width:200px;height:200px;border-radius:999px;background:#fff;
+  color:#111;box-shadow:0 10px 30px rgba(0,0,0,.1);
+  cursor:pointer;border:3px dashed var(--g2);
+  transition:.25s;text-align:center;
+  animation:btnGlow 2s ease-in-out infinite alternate;
+}
+.upload-btn:hover{
+  transform:translateY(-4px) scale(1.05);
+  border-color:var(--accent);
+  box-shadow:0 16px 40px rgba(0,0,0,.15), 0 0 20px var(--accent);
+}
+.upload-btn svg{width:44px;height:44px;margin-bottom:10px;color:var(--g)}
+
+@keyframes btnGlow{
+  0%{box-shadow:0 10px 30px rgba(0,0,0,.1)}
+  50%{box-shadow:0 12px 35px rgba(0,0,0,.15),0 0 20px var(--g2)}
+  100%{box-shadow:0 10px 30px rgba(0,0,0,.1)}
+}
+
+.btn{
+  display:inline-flex;align-items:center;gap:10px;
+  padding:12px 20px;border-radius:16px;border:none;
+  background:var(--g);color:#fff;font-weight:600;
+  box-shadow:0 8px 22px rgba(22,163,74,.35);cursor:pointer;transition:.2s
+}
+.btn:hover{filter:brightness(.95);transform:translateY(-2px)}
+.btn.blue{background:var(--accent)}
+.btn.yellow{background:var(--warn)}
+.btn.gray{background:#64748b}
+
+.grid4{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:26px;margin:40px 0 20px}
+.card{
+  background:#fff;border-radius:22px;padding:24px;text-align:center;
+  box-shadow:0 10px 26px rgba(0,0,0,.06);transition:.25s;
+}
+.card:hover{transform:translateY(-6px);box-shadow:0 14px 40px rgba(0,0,0,.12)}
+.icon{font-size:40px;margin-bottom:12px;color:var(--g)}
+.section{padding:50px 0;text-align:center}
+.footer{
+  padding:30px 0;background:#dcfce7;color:#065f2c;text-align:center
+}
+.footer small{opacity:.8}
+.badge{
+  display:inline-block;padding:6px 12px;border-radius:999px;
+  background:#e0f7ea;color:#065f2c;font-weight:700;font-size:13px
+}
+.result{margin-top:20px;font-size:20px;font-weight:700;color:#065f2c}
+.preview{margin-top:16px;border-radius:18px;max-width:340px;box-shadow:0 8px 26px rgba(0,0,0,.12)}

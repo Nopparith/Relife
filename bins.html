@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>ข้อมูลถังขยะ - ReLife</title>
+<link rel="stylesheet" href="style.css"/>
+<style>
+  .bins-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+    gap:24px;
+    margin-top:20px;
+  }
+  .bin-card{
+    background:#fff;
+    border-radius:22px;
+    box-shadow:0 8px 26px rgba(0,0,0,.12);
+    padding:20px;
+    text-align:center;
+    transition:.25s;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:12px;
+  }
+  .bin-card:hover{
+    transform:translateY(-6px);
+    box-shadow:0 14px 40px rgba(0,0,0,.15);
+  }
+  .bin-card img{
+    width:80px;
+    height:80px;
+    object-fit:contain;
+    margin-bottom:6px;
+  }
+  .bin-name{
+    font-size:18px;
+    font-weight:700;
+    color:#065f2c;
+  }
+  .bin-type{
+    font-size:15px;
+    font-weight:500;
+    color:#1f2937;
+  }
+  .bin-desc{
+    font-size:14px;
+    color:#374151;
+    line-height:1.4;
+  }
+  #tip{
+    background:#f0fff4;
+    padding:18px;
+    border-radius:16px;
+    box-shadow:0 8px 26px rgba(0,0,0,.1);
+    margin-top:20px;
+  }
+  #tip img{
+    vertical-align:middle;
+    margin-right:8px;
+    width:60px;
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="container nav">
+    <div class="brand">
+      <span class="logo">AI</span> ReLife - ระบบAI-ประเมินอายุขัยของสินค้า
+    </div>
+    <nav class="menu">
+      <a href="index.html">หน้าหลัก</a>
+      <a href="recycle.html">รีไซเคิล</a>
+      <a href="bins.html">ข้อมูลถังขยะ</a>
+      <a href="map.html">แมพ</a>
+      <a href="howto.html">วิธีใช้</a>
+    </nav>
+  </div>
+</header>
+
+<section class="section">
+  <div class="container">
+    <h2 style="margin-bottom:12px">ทิ้งให้ถูกถัง</h2>
+    <p>ผลจาก AI: <span id="detected" class="badge">ไม่ระบุ</span></p>
+
+    <div class="bins-grid">
+      <div class="bin-card">
+        <img src="03.jpg" alt="ถังเหลือง">
+        <div class="bin-name">เหลือง</div>
+        <div class="bin-type">รีไซเคิล ♻️</div>
+        <div class="bin-desc">กระดาษ, พลาสติกสะอาด, แก้ว, โลหะ</div>
+      </div>
+      <div class="bin-card">
+        <img src="w8.jpg" alt="ถังน้ำเงิน">
+        <div class="bin-name">น้ำเงิน</div>
+        <div class="bin-type">ทั่วไป</div>
+        <div class="bin-desc">ขยะทั่วไปที่รีไซเคิลไม่ได้</div>
+      </div>
+      <div class="bin-card">
+        <img src="10359251_bai_1200_2.webp" alt="ถังแดง/ส้ม">
+        <div class="bin-name">แดง/ส้ม</div>
+        <div class="bin-type">อันตราย</div>
+        <div class="bin-desc">ถ่านไฟฉาย, สเปรย์, หลอดไฟ, แบตเตอรี่</div>
+      </div>
+    </div>
+
+    <!-- คำแนะนำ AI -->
+    <div id="tip">คำแนะนำจะแสดงที่นี่</div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container" style="display:flex;align-items:center;justify-content:space-between;gap:14px;">
+    <small>Copyright © ReLife — AI Recycling Platform</small>
+    <div style="display:flex;gap:10px;opacity:.9">
+      <span class="badge">By ทีมกุ้งทอดมะม่วงเปรี้ยวGen2</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+const rules = {
+  "หลอดน้ำ": { "bin": "น้ำเงิน (ทั่วไป)", "tip": "หลอดพลาสติกมักรีไซเคิลยาก → ทิ้งทั่วไป" },
+  "กระป๋อง": { "bin": "เหลือง ♻️ รีไซเคิล", "tip": "ล้างคราบอาหารก่อนทิ้ง" },
+  "กล่องลัง": { "bin": "เหลือง ♻️ รีไซเคิล", "tip": "พับให้แบน ลดพื้นที่" },
+  "ยางล่อรถ": { "bin": "ร้านรับซื้อ/รีไซเคิลเฉพาะทาง", "tip": "ไม่ควรทิ้งถังทั่วไป" },
+  "ขวดน้ำพลาสติก": { "bin": "เหลือง ♻️ รีไซเคิล", "tip": "ล้างให้สะอาด ถอดฉลาก/ฝา" },
+  "ฝาขวดน้ำ": { "bin": "เหลือง ♻️ รีไซเคิล", "tip": "รวมฝาพลาสติกแยกจากขวด" },
+  "เสื้อผ้า": { "bin": "พิจารณาขาย/บริจาค", "tip": "ถ้ายังสภาพดี แนะนำส่งต่อก่อน" },
+  "กล่องนมและกล่องน้ำผลไม้": { "bin": "เหลือง ♻️ รีไซเคิล", "tip": "ล้าง-ผึ่งแห้งก่อนทิ้ง" }
+};
+
+const binImages = {
+  "เหลือง ♻️ รีไซเคิล": "03.jpg",
+  "น้ำเงิน (ทั่วไป)": "w8.jpg",
+  "พิจารณาขาย/บริจาค": "images/bin_gray.png",
+  "ร้านรับซื้อ/รีไซเคิลเฉพาะทาง": "images/bin_special.png"
+};
+
+const item = new URLSearchParams(location.search).get('item') || 'หลอดน้ำ';
+document.getElementById('detected').textContent = item;
+
+const info = rules[item];
+if(info){
+  const imgSrc = binImages[info.bin] || "";
+  document.getElementById('tip').innerHTML = `
+    <b>ถังที่แนะนำ:</b> 
+    ${imgSrc ? `<img src="${imgSrc}">` : ""} 
+    ${info.bin}<br/>
+    <b>ข้อแนะนำ:</b> ${info.tip}
+  `;
+} else {
+  document.getElementById('tip').textContent = "ยังไม่มีข้อมูลเฉพาะวัสดุนี้";
+}
+</script>
+
+</body>
+</html>

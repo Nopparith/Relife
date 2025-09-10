@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>รีไซเคิล - ReLife</title>
+<link rel="stylesheet" href="style.css"/>
+<style>
+  #ideas{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:16px;
+    margin-top:16px;
+  }
+  .card{
+    background:#fff;
+    border-radius:18px;
+    padding:16px;
+    box-shadow:0 6px 20px rgba(0,0,0,0.08);
+    text-align:center;
+    transition:0.2s;
+    cursor:pointer;
+    text-decoration:none;
+    color:#111;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:8px;
+    border: 2px solid transparent;
+  }
+  .card:hover{
+    transform:translateY(-4px);
+    box-shadow:0 12px 30px rgba(0,0,0,0.12);
+  }
+  .card.highlight{
+    border-color:#16a34a;
+    box-shadow:0 12px 30px rgba(22,163,74,0.25);
+  }
+  .icon{
+    font-size:36px;
+  }
+  .material-label{
+    font-size:12px;
+    color:#555;
+    margin-top:4px;
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="container nav">
+    <div class="brand">
+      <span class="logo">AI</span> ReLife - ระบบAI-ประเมินอายุขัยของสินค้า
+    </div>
+    <nav class="menu">
+      <a href="index.html">หน้าหลัก</a>
+      <a href="recycle.html">รีไซเคิล</a>
+      <a href="bins.html">ข้อมูลถังขยะ</a>
+      <a href="map.html">แมพ</a>
+      <a href="howto.html">วิธีใช้</a>
+    </nav>
+  </div>
+</header>
+
+<section class="section">
+  <div class="container">
+    <h2 style="margin:0 0 8px">ไอเดียรีไซเคิล/DIY ตามวัสดุ</h2>
+    <p>ผลที่ได้จาก AI: <span class="badge" id="detected">ไม่ระบุ</span></p>
+    <div id="ideas"></div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container" style="display:flex;align-items:center;justify-content:space-between;gap:14px;">
+    <small>Copyright © ReLife — AI Recycling Platform</small>
+    <div style="display:flex;gap:10px;opacity:.9">
+      <span class="badge">By ทีมกุ้งทอดมะม่วงเปรี้ยวGen2</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+const ideasByLabel = {
+  "หลอดน้ำ":[
+    {title:"โมบาย/พวงกุญแจ", href:"project-straw-key.html"},
+    {title:"ของเล่นเด็ก", href:"project-straw-toy.html"}
+  ],
+  "กระป๋อง":[
+    {title:"โคมไฟกระป๋อง", href:"project-can-lamp.html"},
+    {title:"ที่ใส่ดินสอ", href:"project-can-pencil.html"}
+  ],
+  "กล่องลัง":[
+    {title:"กล่องเก็บของ", href:"project-box-storage.html"},
+    {title:"โต๊ะเล็ก DIY", href:"project-box-table.html"}
+  ],
+  "ยางล้อรถ":[
+    {title:"กระถางยาง/ชิงช้า", href:"project-tire-pot.html"},
+    {title:"โต๊ะกลางสวน", href:"project-tire-table.html"}
+  ],
+  "ขวดน้ำพลาสติก":[
+    {title:"กระถางต้นไม้", href:"project-bottle-pot.html"},
+    {title:"ที่ใส่ปากกา", href:"project-bottle-pen.html"}
+  ],
+  "ฝาขวดน้ำ":[
+    {title:"เกมเรียงสี", href:"project-cap-game.html"},
+    {title:"แม่เหล็กติดตู้เย็น", href:"project-cap-magnet.html"}
+  ],
+  "เสื้อผ้า":[
+    {title:"กระเป๋าผ้า", href:"project-cloth-bag.html"},
+    {title:"ผ้าห่มขนาดเล็ก", href:"project-cloth-blanket.html"}
+  ],
+  "กล่องนมและกล่องน้ำผลไม้":[
+    {title:"ที่ใส่ดินสอ", href:"project-milk-pencil.html"},
+    {title:"กล่องเก็บของเล็ก", href:"project-milk-storage.html"}
+  ]
+};
+
+
+// ฟังก์ชันแสดงไอเดีย
+function showIdeas(aiItem = null){
+  const wrap = document.getElementById('ideas');
+  let html = '';
+
+  if(aiItem && ideasByLabel[aiItem]){
+    // แสดงเฉพาะไอเดียของวัสดุที่ AI ประเมิน
+    html = ideasByLabel[aiItem].map(x =>
+      `<a class="card highlight" href="${x.href}">
+        <div class="icon">💡</div>${x.title}
+      </a>`
+    ).join('');
+  } else {
+    // แสดงไอเดียทั้งหมด
+    for(const key in ideasByLabel){
+      html += ideasByLabel[key].map(x =>
+        `<a class="card" href="${x.href}">
+          <div class="icon">💡</div>${x.title}
+          <div class="material-label">(${key})</div>
+        </a>`
+      ).join('');
+    }
+  }
+
+  wrap.innerHTML = html.length ? html : '<div class="card">ยังไม่มีไอเดียสำหรับวัสดุนี้</div>';
+}
+
+// ก่อน AI ประเมิน แสดงทั้งหมด
+showIdeas();
+
+// หากมีการส่ง item จาก AI ให้แสดงเฉพาะไอเดียของ item นั้น
+const params = new URLSearchParams(location.search);
+const aiItem = params.get('item');
+if(aiItem){
+  document.getElementById('detected').textContent = aiItem;
+  showIdeas(aiItem);
+} else {
+  document.getElementById('detected').textContent = 'ไม่ระบุ';
+}
+</script>
+
+</body>
+</html>

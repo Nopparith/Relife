@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>แผนที่ร้านรับซื้อ - ReLife</title>
+<link rel="stylesheet" href="style.css"/>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet-routing-machine@latest/dist/leaflet-routing-machine.min.js"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine@latest/dist/leaflet-routing-machine.css"/>
+</head>
+<body>
+
+<header class="header">
+  <div class="container nav">
+    <div class="brand">
+      <span class="logo">AI</span> ReLife - ระบบAI-ประเมินอายุขัยของสินค้า
+    </div>
+    <nav class="menu">
+      <a href="index.html">หน้าหลัก</a>
+      <a href="recycle.html">รีไซเคิล</a>
+      <a href="bins.html">ข้อมูลถังขยะ</a>
+      <a href="map.html">แมพ</a>
+      <a href="howto.html">วิธีใช้</a>
+    </nav>
+  </div>
+</header>
+
+<section class="section">
+  <div class="container">
+    <h2 style="margin-bottom:10px">ค้นหาร้านรับซื้อ/จุดรีไซเคิลใกล้ฉัน</h2>
+    <div style="display:flex;gap:10px;margin-bottom:10px">
+      <input id="q" placeholder="ค้นหา เช่น พลาสติก, กระดาษ" style="flex:1;padding:10px 12px;border-radius:10px;border:1px solid #cbd5e1">
+      <button id="go" class="btn">ค้นหา</button>
+      <button id="geo" class="btn gray">ใช้ตำแหน่งฉัน</button>
+      <button id="addPlace" class="btn blue">เพิ่มสถานที่ใหม่</button>
+    </div>
+    <div id="map" style="height:520px;border-radius:18px;box-shadow:0 12px 36px rgba(0,0,0,.12)"></div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container" style="display:flex;align-items:center;justify-content:space-between;gap:14px;">
+    <small>Copyright © ReLife — AI Recycling Platform</small>
+    <div style="display:flex;gap:10px;opacity:.9">
+      <span class="badge">By ทีมกุ้งทอดมะม่วงเปรี้ยวGen2</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+const map = L.map('map').setView([13.736,100.523], 12);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 19}).addTo(map);
+
+let data = [];
+let markers = [];
+let addingPlace = false;
+let routingControl = null;
+
+fetch('data/recyclers.json').then(r=>r.json()).then(j=>{ data=j; });
+
+// ฟังก์ชันคำนวณระยะทาง Haversine
+function distance(lat1, lon1, lat2, lon2){
+  const R = 6371; // km
+  const dLat = (lat2-lat1) * Math.PI/180;
+  const dLon = (lon2-lon1) * Math.PI/180;
+  const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+  return R*c;
+}
+
+// ค้นหาโดยใกล้ผู้ใช้
+document.getElementById('go').onclick = async ()=>{
+  if(!navigator.geolocation) { alert("ไม่สามารถเข้าถึงตำแหน่งได้"); return; }
+
+  navigator.geolocation.getCurrentPosition(async pos=>{
+    const userLat = pos.coords.latitude;
+    const userLon = pos.coords.longitude;
+
+    const keyword = document.getElementById('q').value.trim();
+    markers.forEach(m=>map.removeLayer(m));
+    markers = [];
+
+    let filtered = data.filter(p=>p.category.toLowerCase().includes(keyword.toLowerCase()));
+    filtered.forEach(p=>{ p.dist = distance(userLat,userLon,p.lat,p.lng); });
+
+    filtered.sort((a,b)=>a.dist-b.dist);
+    const top5 = filtered.slice(0,5);
+
+    top5.forEach(p=>{
+      const lat = p.lat, lon = p.lng;
+      const m = L.marker([lat,lon], {icon:L.icon({iconUrl:'marker-green.png',iconSize:[30,40]})}).addTo(map)
+        .bindPopup(`<b>${p.name}</b><br/>${p.category}<br/>${p.address}<br/><button class="routeBtn">ไปที่นี่</button>`);
+      markers.push(m);
+
+      m.on('popupopen', ()=>{
+        document.querySelector('.routeBtn').onclick = ()=>{
+          if(routingControl) map.removeControl(routingControl);
+          routingControl = L.Routing.control({
+            waypoints: [
+              L.latLng(userLat,userLon),
+              L.latLng(lat,lon)
+            ],
+            routeWhileDragging: false,
+            show: false,
+            createMarker: ()=>null
+          }).addTo(map);
+        };
+      });
+    });
+
+    if(markers.length>0) map.fitBounds(L.featureGroup(markers).getBounds());
+  });
+};
+
+// ใช้ตำแหน่งตัวเอง
+document.getElementById('geo').onclick = ()=>{
+  navigator.geolocation.getCurrentPosition(pos=>{
+    const {latitude,longitude} = pos.coords;
+    map.setView([latitude,longitude], 14);
+    L.circle([latitude,longitude], {radius: 300, color:'#16a34a'}).addTo(map).bindPopup('คุณอยู่ที่นี่').openPopup();
+  });
+};
+
+// เพิ่มสถานที่ใหม่
+document.getElementById('addPlace').onclick = ()=>{
+  alert('คลิกตำแหน่งบนแผนที่เพื่อเพิ่มสถานที่ใหม่');
+  addingPlace = true;
+};
+
+map.on('click', function(e) {
+  if(!addingPlace) return;
+
+  const lat = e.latlng.lat;
+  const lng = e.latlng.lng;
+
+  const formHtml = `
+    <b>เพิ่มสถานที่ใหม่</b><br/>
+    <input id="placeName" placeholder="ชื่อสถานที่" style="width:150px;margin-top:5px"/><br/>
+    <input id="placeCategory" placeholder="หมวดหมู่" style="width:150px;margin-top:5px"/><br/>
+    <input id="placeAddress" placeholder="ที่อยู่" style="width:150px;margin-top:5px"/><br/>
+    <button id="savePlace">บันทึก</button>
+  `;
+
+  const popup = L.popup().setLatLng([lat,lng]).setContent(formHtml).openOn(map);
+
+  document.getElementById('savePlace').onclick = ()=>{
+    const name = document.getElementById('placeName').value;
+    const category = document.getElementById('placeCategory').value;
+    const address = document.getElementById('placeAddress').value;
+    if(!name || !category){ alert('กรุณากรอกชื่อและหมวดหมู่'); return; }
+
+    const m = L.marker([lat,lng], {icon:L.icon({iconUrl:'marker-green.png',iconSize:[30,40]})}).addTo(map)
+      .bindPopup(`<b>${name}</b><br/>${category}<br/>${address}<br/><button class="routeBtn">ไปที่นี่</button>`);
+    markers.push(m);
+    data.push({name, category, address, lat, lng});
+
+    map.closePopup();
+    addingPlace = false;
+  };
+});
+</script>
+
+</body>
+</html>
